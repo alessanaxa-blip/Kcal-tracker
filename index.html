@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calorie Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+    <div id="app">
+        <!-- Start Screen -->
+        <section id="start-screen" class="hidden">
+            <div class="container start-container">
+                <h1 class="main-title">Buongiorno</h1>
+                <div class="start-actions">
+                    <button id="btn-new-profile" class="btn-primary start-btn">Nuovo Profilo</button>
+                    <button id="btn-login-id" class="btn-secondary start-btn">Entra (ID)</button>
+                </div>
+                <div id="local-profiles-list" class="local-profiles-grid">
+                    <!-- Dynamic Profile Buttons will be injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Onboarding Section -->
+        <section id="onboarding" class="hidden">
+            <div class="container">
+                <header class="onboarding-header">
+                    <h1>Benvenuto</h1>
+                    <p>Inizia il tuo percorso di monitoraggio.</p>
+                </header>
+                <form id="profile-form">
+                    <div class="form-group">
+                        <label for="name">Nome</label>
+                        <input type="text" id="name" placeholder="Il tuo nome" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="weight">Peso Forma (kg)</label>
+                        <input type="number" id="weight" placeholder="Es. 70" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="calories">Fabbisogno Calorico (kcal)</label>
+                        <input type="number" id="calories" placeholder="Es. 2000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="min-calories">Calorie Minime (kcal)</label>
+                        <input type="number" id="min-calories" placeholder="Es. 1500" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Obiettivo</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="goal" value="aumento_peso" required>
+                                Aumento Peso
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="goal" value="dimagrimento">
+                                Dimagrimento
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Modalità Inserimento</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="mode" value="calcolo_pasto" required>
+                                Per Pasto
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="mode" value="calcolo_alimento">
+                                Per Alimento
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Attiva Profilo</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="hidden">
+            <div class="container">
+                <nav class="top-nav">
+                    <button id="btn-main-menu" class="btn-primary">Menu Principale</button>
+                    <span id="display-profile-id" class="profile-id-display">ID: --</span>
+                </nav>
+                <header class="dashboard-header">
+                    <div class="header-row">
+                        <div>
+                            <h1 id="welcome-msg">Bentornato</h1>
+                            <p class="subtitle">Il tuo riepilogo giornaliero</p>
+                        </div>
+                        <div class="date-picker-container">
+                            <input type="date" id="current-date">
+                        </div>
+                    </div>
+                </header>
+
+                <div class="status-section" id="status-card">
+                    <div class="status-header">
+                        <span class="status-title">Stato Giornaliero</span>
+                        <div id="status-indicator" class="status-light"></div>
+                    </div>
+                    <p id="status-message">In attesa di dati...</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Consumate</span>
+                        <span class="stat-value" id="display-consumed">0</span>
+                        <span class="stat-unit">kcal</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Obiettivo</span>
+                        <span class="stat-value" id="display-goal">--</span>
+                        <span class="stat-unit">kcal</span>
+                    </div>
+                </div>
+
+                <!-- Mode A: Meal Calculation -->
+                <div id="mode-a-container" class="hidden">
+                    <div class="meal-split-grid">
+                        <!-- Breakfast -->
+                        <div class="meal-card">
+                            <h3>Colazione</h3>
+                            <p class="meal-target">Target: <span id="target-breakfast">--</span> kcal</p>
+                            <p class="meal-current">Attuali: <span id="current-breakfast">0</span> kcal</p>
+                            <form class="mini-meal-form" data-meal="colazione">
+                                <input type="number" placeholder="Kcal" required>
+                                <button type="submit">+</button>
+                            </form>
+                        </div>
+                        <!-- Lunch -->
+                        <div class="meal-card">
+                            <h3>Pranzo</h3>
+                            <p class="meal-target">Target: <span id="target-lunch">--</span> kcal</p>
+                            <p class="meal-current">Attuali: <span id="current-lunch">0</span> kcal</p>
+                            <form class="mini-meal-form" data-meal="pranzo">
+                                <input type="number" placeholder="Kcal" required>
+                                <button type="submit">+</button>
+                            </form>
+                        </div>
+                        <!-- Dinner -->
+                        <div class="meal-card">
+                            <h3>Cena</h3>
+                            <p class="meal-target">Target: <span id="target-dinner">--</span> kcal</p>
+                            <p class="meal-current">Attuali: <span id="current-dinner">0</span> kcal</p>
+                            <form class="mini-meal-form" data-meal="cena">
+                                <input type="number" placeholder="Kcal" required>
+                                <button type="submit">+</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mode B: Food Calculation -->
+                <div id="mode-b-container" class="hidden">
+                    <div class="mode-b-grid">
+                        <!-- Left Column: Input Form -->
+                        <div class="input-column">
+                            <h2>Aggiungi Alimento</h2>
+                            <form id="food-form">
+                                <input type="hidden" id="edit-meal-id">
+                                <div class="form-group checkbox-group save-group">
+                                    <input type="checkbox" id="save-to-library">
+                                    <label for="save-to-library">Salva in Libreria</label>
+                                </div>
+                                <div class="form-group">
+                                    <input type="text" id="food-name" placeholder="Nome Alimento" required>
+                                </div>
+                                <div class="form-group">
+                                    <select id="food-category">
+                                        <option value="altro">Altro</option>
+                                        <option value="frutta">Frutta</option>
+                                        <option value="verdura">Verdura</option>
+                                        <option value="carne">Carne</option>
+                                        <option value="pesce">Pesce</option>
+                                        <option value="latticini">Latticini</option>
+                                        <option value="farinacei">Farinacei</option>
+                                        <option value="snack_biscotti">Snack & Biscotti</option>
+                                        <option value="dolci">Dolci</option>
+                                        <option value="salse_e_condimenti">Salse e Condimenti</option>
+                                        <option value="bevande">Bevande</option>
+                                        <option value="alcolici">Alcolici</option>
+                                    </select>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <input type="number" id="food-density" placeholder="Kcal" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <select id="food-unit">
+                                            <option value="100g">per 100g/ml</option>
+                                            <option value="item">per pezzo</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <input type="number" id="food-qty" placeholder="Quantità" required>
+                                </div>
+                                <button type="submit" class="btn-secondary" id="food-submit-btn">Aggiungi
+                                    Alimento</button>
+                            </form>
+                        </div>
+
+                        <!-- Right Column: Library -->
+                        <div class="library-column">
+                            <div class="library-header-row">
+                                <h2>Libreria</h2>
+                                <button id="btn-edit-library" class="btn-icon" title="Modifica Libreria">✎</button>
+                            </div>
+                            <input type="text" id="library-search" placeholder="Cerca alimento..." class="search-input">
+                            <div id="library-list" class="library-list">
+                                <!-- Library items will be injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="history-section">
+                    <h3>Oggi</h3>
+                    <ul id="meal-list" class="meal-list">
+                        <!-- Meals will be added here -->
+                    </ul>
+                </div>
+
+                <!-- History Chart -->
+                <div class="chart-section">
+                    <h3>Andamento Ultimi 7 Giorni</h3>
+                    <div class="chart-container" id="history-chart">
+                        <!-- SVG Chart will be rendered here -->
+                    </div>
+                </div>
+
+                <!-- Report Section -->
+                <div class="report-section">
+                    <h3>Report & Stampa</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="report-date">Data Inizio</label>
+                            <input type="date" id="report-date">
+                        </div>
+                        <div class="form-group">
+                            <label for="report-period">Periodo</label>
+                            <select id="report-period">
+                                <option value="1">Giorno Singolo</option>
+                                <option value="7">Settimana</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button id="generate-pdf-btn" class="btn-secondary">Genera Report PDF</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Edit Modal -->
+        <div id="edit-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3>Modifica Alimento</h3>
+                <form id="edit-library-form">
+                    <input type="hidden" id="edit-lib-category">
+                    <input type="hidden" id="edit-lib-index">
+                    <div class="form-group">
+                        <label for="edit-lib-name">Nome</label>
+                        <input type="text" id="edit-lib-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-lib-density">Kcal (per unità)</label>
+                        <input type="number" id="edit-lib-density" required>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" id="btn-cancel-edit" class="btn-secondary">Annulla</button>
+                        <button type="submit" class="btn-primary">Salva</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
